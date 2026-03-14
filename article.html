@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Makale — CryptoFinance</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="article.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="container header-grid">
+      <a class="logo" href="index.html">
+        <svg class="logo-icon" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="6" fill="#F0B90B"/>
+          <path d="M16 7l6.5 3.75v7.5L16 22l-6.5-3.75v-7.5L16 7z" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="16" cy="15.5" r="2.5" fill="#000"/>
+        </svg>
+        <span class="logo-name">CryptoFinance</span>
+      </a>
+      <nav class="nav">
+        <a href="index.html" class="nav-link" data-i18n="nav_all">All</a>
+        <a href="index.html#crypto" class="nav-link">Crypto</a>
+        <a href="index.html#markets" class="nav-link">Markets</a>
+      </nav>
+      <div class="header-controls">
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="tr">TR</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BREADCRUMB -->
+  <div class="breadcrumb-bar">
+    <div class="container breadcrumb-inner">
+      <a href="index.html">← Ana Sayfa</a>
+      <span>/</span>
+      <span id="breadCat">Haber</span>
+    </div>
+  </div>
+
+  <!-- ARTICLE MAIN -->
+  <main class="article-container container">
+
+    <article class="article-body" id="articleBody">
+      <!-- injected by JS -->
+      <div class="article-loading">
+        <div class="spinner"></div>
+        <p>Haber yükleniyor…</p>
+      </div>
+    </article>
+
+    <!-- SIDEBAR -->
+    <aside class="article-sidebar">
+      <div class="widget">
+        <h3>Güncel Fiyatlar</h3>
+        <div id="sidebarPrices" class="crypto-list"></div>
+      </div>
+      <div class="widget" id="relatedWidget" style="display:none">
+        <h3>İlgili Haberler</h3>
+        <div id="relatedList" class="related-list"></div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="logo-name">CryptoFinance</span>
+        <p>Gerçek zamanlı kripto ve finans haberleri.</p>
+      </div>
+      <div class="footer-sources">
+        <a href="kvkk.html">KVKK / Gizlilik Politikası</a>
+        <span>·</span>
+        <a href="admin.html">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="news-data.js"></script>
+  <script src="article.js"></script>
+</body>
+</html>

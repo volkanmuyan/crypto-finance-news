@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptoFinance — Markets & Crypto News</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ── TICKER ─────────────────────────────────────────── -->
+  <div class="ticker-wrap">
+    <div class="ticker-badge">LIVE</div>
+    <div class="ticker-track">
+      <div class="ticker-inner" id="tickerInner">Loading market data…</div>
+    </div>
+  </div>
+
+  <!-- ── HEADER ─────────────────────────────────────────── -->
+  <header class="header">
+    <div class="container header-grid">
+
+      <a class="logo" href="#">
+        <svg class="logo-icon" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="6" fill="#F0B90B"/>
+          <path d="M16 7l6.5 3.75v7.5L16 22l-6.5-3.75v-7.5L16 7z" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="16" cy="15.5" r="2.5" fill="#000"/>
+        </svg>
+        <span class="logo-name">CryptoFinance</span>
+      </a>
+
+      <nav class="nav">
+        <a href="#" class="nav-link active" data-cat="all"        data-i18n="nav_all">All</a>
+        <a href="#" class="nav-link"        data-cat="crypto"     data-i18n="nav_crypto">Crypto</a>
+        <a href="#" class="nav-link"        data-cat="markets"    data-i18n="nav_markets">Markets</a>
+        <a href="#" class="nav-link"        data-cat="technology" data-i18n="nav_tech">Technology</a>
+        <a href="#" class="nav-link"        data-cat="economy"    data-i18n="nav_economy">Economy</a>
+      </nav>
+
+      <div class="header-controls">
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn"        data-lang="tr">TR</button>
+        </div>
+        <div class="last-update" id="lastUpdate"></div>
+        <button class="refresh-btn" id="refreshBtn" title="Refresh">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 10A7 7 0 1110 3h4m0 0l-2-2m2 2l-2 2"/>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ── MARKET BAR ──────────────────────────────────────── -->
+  <div class="market-bar">
+    <div class="container market-bar-inner" id="marketBar">
+      <div class="market-skeleton"></div>
+    </div>
+  </div>
+
+  <!-- ── MAIN ───────────────────────────────────────────── -->
+  <main class="container main-layout">
+
+    <!-- Left: News -->
+    <section class="news-col">
+
+      <!-- Featured / Hero -->
+      <div class="hero-row" id="heroRow"></div>
+
+      <!-- Section header -->
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="latest_news">Latest News</h2>
+        <div class="source-badges" id="sourceBadges"></div>
+      </div>
+
+      <!-- News grid -->
+      <div class="news-grid" id="newsGrid">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p data-i18n="loading">Fetching latest news…</p>
+        </div>
+      </div>
+
+      <!-- Load more -->
+      <button class="load-more" id="loadMoreBtn" style="display:none" data-i18n="load_more">Load more</button>
+    </section>
+
+    <!-- Right: Sidebar -->
+    <aside class="sidebar">
+
+      <!-- Crypto prices -->
+      <div class="widget">
+        <div class="widget-header">
+          <h3 data-i18n="crypto_prices">Crypto Prices</h3>
+          <span class="live-dot"></span>
+        </div>
+        <div id="cryptoList" class="crypto-list"></div>
+      </div>
+
+      <!-- Fear & Greed -->
+      <div class="widget">
+        <h3 data-i18n="fear_greed">Fear &amp; Greed Index</h3>
+        <div id="fearGreed" class="fear-greed-box"></div>
+      </div>
+
+      <!-- Global market cap -->
+      <div class="widget">
+        <h3 data-i18n="global_market">Global Market</h3>
+        <div id="globalMarket" class="global-stats"></div>
+      </div>
+
+      <!-- Top Gainers -->
+      <div class="widget">
+        <h3 data-i18n="top_gainers">Top Gainers 24h</h3>
+        <div id="gainers" class="mini-list"></div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- ── FOOTER ─────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="logo-name">CryptoFinance</span>
+        <p data-i18n="footer_desc">Real-time data aggregated from CoinGecko, Bloomberg, Binance &amp; leading crypto news outlets.</p>
+      </div>
+      <div class="footer-sources">
+        <strong data-i18n="sources">Sources:</strong>
+        <span>CoinDesk · CoinTelegraph · The Block · Decrypt · Reuters · Bitcoinist</span>
+      </div>
+      <div class="footer-sources" style="margin-top:10px;gap:10px;display:flex;align-items:center">
+        <a href="kvkk.html" style="color:#666;font-size:12px">KVKK / Gizlilik</a>
+        <span style="color:#444">·</span>
+        <a href="admin.html" style="color:#666;font-size:12px">Admin Panel</a>
+      </div>
+      <p class="footer-legal" data-i18n="footer_legal">
+        Data provided for informational purposes only. Not financial advice.
+      </p>
+    </div>
+  </footer>
+
+  <script src="news-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

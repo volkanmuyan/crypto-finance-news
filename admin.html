@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel — CryptoFinance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="admin.css"/>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo">
+        <svg viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="6" fill="#F0B90B"/>
+          <path d="M16 7l6.5 3.75v7.5L16 22l-6.5-3.75v-7.5L16 7z" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="16" cy="15.5" r="2.5" fill="#000"/>
+        </svg>
+        <span>CryptoFinance</span>
+      </div>
+      <h2>Admin Girişi</h2>
+      <p class="login-sub">Devam etmek için giriş yapın</p>
+      <div class="form-group">
+        <label>Kullanıcı Adı</label>
+        <input type="text" id="loginUser" placeholder="admin" autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label>Şifre</label>
+        <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <div class="login-error" id="loginError" style="display:none">Hatalı kullanıcı adı veya şifre.</div>
+      <button class="btn-primary" id="loginBtn">Giriş Yap</button>
+      <a href="index.html" class="login-back">← Siteye Dön</a>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div class="admin-wrap" id="adminWrap" style="display:none">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <svg viewBox="0 0 32 32" fill="none" class="admin-logo-icon">
+          <rect width="32" height="32" rx="6" fill="#F0B90B"/>
+          <path d="M16 7l6.5 3.75v7.5L16 22l-6.5-3.75v-7.5L16 7z" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="16" cy="15.5" r="2.5" fill="#000"/>
+        </svg>
+        <span>CryptoFinance</span>
+        <small>Admin</small>
+      </div>
+
+      <nav class="admin-nav">
+        <a href="#" class="admin-nav-link active" data-section="dashboard">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 4a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V4zm2 0v5h5V4H4zm7 0v5h5V4h-5zM4 11v5h5v-5H4zm7 0v5h5v-5h-5z"/></svg>
+          Dashboard
+        </a>
+        <a href="#" class="admin-nav-link" data-section="news">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H4a2 2 0 01-2-2V5zM4 11a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zm0 4a1 1 0 011-1h6a1 1 0 110 2H5a1 1 0 01-1-1z"/></svg>
+          Haberler
+        </a>
+        <a href="#" class="admin-nav-link" data-section="add">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"/></svg>
+          Haber Ekle
+        </a>
+        <a href="#" class="admin-nav-link" data-section="settings">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+          Ayarlar
+        </a>
+      </nav>
+
+      <div class="admin-sidebar-footer">
+        <button class="btn-logout" id="logoutBtn">Çıkış Yap</button>
+        <a href="index.html" target="_blank" class="btn-view-site">Siteyi Görüntüle →</a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+      <!-- TOPBAR -->
+      <div class="admin-topbar">
+        <div class="admin-topbar-left">
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="admin-topbar-right">
+          <span class="admin-user-badge">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+            Admin
+          </span>
+        </div>
+      </div>
+
+      <!-- DASHBOARD SECTION -->
+      <section class="admin-section active" id="section-dashboard">
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg></div>
+            <div class="stat-body">
+              <div class="stat-value" id="statTotal">—</div>
+              <div class="stat-label">Toplam Haber</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd"/></svg></div>
+            <div class="stat-body">
+              <div class="stat-value" id="statBreaking">—</div>
+              <div class="stat-label">Breaking</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg></div>
+            <div class="stat-body">
+              <div class="stat-value" id="statToday">—</div>
+              <div class="stat-label">Son 24 Saat</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon yellow"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg></div>
+            <div class="stat-body">
+              <div class="stat-value" id="statTurkey">—</div>
+              <div class="stat-label">Türkiye Haberi</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="dash-card">
+            <h3>Kategori Dağılımı</h3>
+            <div class="cat-bars" id="catBars"></div>
+          </div>
+          <div class="dash-card">
+            <h3>Kaynak Dağılımı</h3>
+            <div class="source-bars" id="sourceBarsAdmin"></div>
+          </div>
+        </div>
+
+        <div class="dash-card full-width">
+          <h3>Son Eklenen Haberler</h3>
+          <table class="admin-table" id="recentTable">
+            <thead><tr><th>#</th><th>Başlık</th><th>Kaynak</th><th>Kategori</th><th>Tag</th><th>Tarih</th><th>İşlem</th></tr></thead>
+            <tbody id="recentTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- NEWS MANAGEMENT SECTION -->
+      <section class="admin-section" id="section-news">
+        <div class="section-toolbar">
+          <input type="text" class="search-input" id="newsSearch" placeholder="Haber ara…"/>
+          <select class="filter-select" id="newsCatFilter">
+            <option value="">Tüm Kategoriler</option>
+            <option value="crypto">Crypto</option>
+            <option value="markets">Markets</option>
+            <option value="technology">Technology</option>
+            <option value="economy">Economy</option>
+          </select>
+          <select class="filter-select" id="newsTagFilter">
+            <option value="">Tüm Taglar</option>
+            <option value="BREAKING">BREAKING</option>
+            <option value="TURKEY">TURKEY</option>
+            <option value="HOT">HOT</option>
+            <option value="TECH">TECH</option>
+          </select>
+        </div>
+        <table class="admin-table" id="newsTable">
+          <thead><tr><th>#</th><th>Başlık</th><th>Kaynak</th><th>Kat.</th><th>Tag</th><th>Tarih</th><th>İşlem</th></tr></thead>
+          <tbody id="newsTbody"></tbody>
+        </table>
+      </section>
+
+      <!-- ADD NEWS SECTION -->
+      <section class="admin-section" id="section-add">
+        <div class="form-card">
+          <h3 id="formTitle">Yeni Haber Ekle</h3>
+          <input type="hidden" id="editIdx" value="-1"/>
+          <div class="form-row">
+            <div class="form-group full">
+              <label>Başlık *</label>
+              <input type="text" id="fTitle" placeholder="Haber başlığı…"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group full">
+              <label>Özet / Açıklama *</label>
+              <textarea id="fDesc" rows="3" placeholder="Haberin kısa özeti (ana sayfada görünür)…"></textarea>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group full">
+              <label>Tam İçerik (HTML destekler)</label>
+              <textarea id="fContent" rows="10" placeholder="&lt;p&gt;Haberin tam içeriği...&lt;/p&gt;"></textarea>
+            </div>
+          </div>
+          <div class="form-row two-col">
+            <div class="form-group">
+              <label>Kategori *</label>
+              <select id="fCat">
+                <option value="crypto">Crypto</option>
+                <option value="markets">Markets</option>
+                <option value="technology">Technology</option>
+                <option value="economy">Economy</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tag</label>
+              <select id="fTag">
+                <option value="">— Yok —</option>
+                <option value="BREAKING">BREAKING</option>
+                <option value="TURKEY">TURKEY</option>
+                <option value="HOT">HOT</option>
+                <option value="TECH">TECH</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row two-col">
+            <div class="form-group">
+              <label>Kaynak Adı *</label>
+              <input type="text" id="fSource" placeholder="CoinDesk, Reuters…"/>
+            </div>
+            <div class="form-group">
+              <label>Kaynak URL *</label>
+              <input type="url" id="fLink" placeholder="https://…"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group full">
+              <label>Görsel URL</label>
+              <input type="url" id="fThumb" placeholder="https://images.unsplash.com/…"/>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" id="saveNewsBtn">Haberi Kaydet</button>
+            <button class="btn-secondary" id="cancelEditBtn" style="display:none">İptal</button>
+          </div>
+          <div class="form-success" id="formSuccess" style="display:none">✓ Haber başarıyla kaydedildi!</div>
+        </div>
+      </section>
+
+      <!-- SETTINGS SECTION -->
+      <section class="admin-section" id="section-settings">
+        <div class="form-card">
+          <h3>Site Ayarları</h3>
+          <div class="form-group">
+            <label>Site Başlığı</label>
+            <input type="text" id="sSiteTitle" value="CryptoFinance"/>
+          </div>
+          <div class="form-group">
+            <label>Site Açıklaması</label>
+            <input type="text" id="sSiteDesc" value="Kripto ve Finans Haberleri"/>
+          </div>
+          <div class="form-group">
+            <label>Yenileme Süresi (saniye)</label>
+            <input type="number" id="sRefresh" value="120" min="30" max="600"/>
+          </div>
+          <div class="settings-divider"></div>
+          <h3>Şifre Değiştir</h3>
+          <div class="form-row two-col">
+            <div class="form-group">
+              <label>Yeni Şifre</label>
+              <input type="password" id="sNewPass" placeholder="••••••••"/>
+            </div>
+            <div class="form-group">
+              <label>Tekrar</label>
+              <input type="password" id="sNewPass2" placeholder="••••••••"/>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" id="saveSettingsBtn">Ayarları Kaydet</button>
+          </div>
+          <div class="form-success" id="settingsSuccess" style="display:none">✓ Ayarlar kaydedildi.</div>
+        </div>
+
+        <div class="form-card" style="margin-top:20px">
+          <h3>Veri Yönetimi</h3>
+          <p style="color:#888;font-size:13px;margin-bottom:16px">Eklenen özel haberler localStorage'a kaydedilir.</p>
+          <div class="form-actions">
+            <button class="btn-secondary" id="exportBtn">JSON Olarak İndir</button>
+            <button class="btn-danger"    id="clearCustomBtn">Özel Haberleri Sil</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- DELETE CONFIRM MODAL -->
+  <div class="modal-overlay" id="deleteModal" style="display:none">
+    <div class="modal-card">
+      <h3>Haberi Sil</h3>
+      <p>Bu haberi silmek istediğinizden emin misiniz?</p>
+      <div class="modal-actions">
+        <button class="btn-danger"     id="confirmDeleteBtn">Sil</button>
+        <button class="btn-secondary"  id="cancelDeleteBtn">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="news-data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
