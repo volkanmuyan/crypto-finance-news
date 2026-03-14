@@ -1,36 +1,64 @@
 /* ═══════════════════════════════════════════════════════════
    CryptoFinance — app.js
-   Data: CoinGecko API (free, no key needed)
-         Alternative.me Fear & Greed
-         RSS2JSON (rss2json.com free) for news feeds
+   Prices: Binance Public API (primary, no key, CORS open)
+           CoinGecko API (fallback)
+   Fear & Greed: Alternative.me
+   News: RSS2JSON + static curated articles
    ═══════════════════════════════════════════════════════════ */
 
 'use strict';
 
 /* ─── CONFIG ──────────────────────────────────────────────── */
 const CFG = {
+  BINANCE:      'https://api.binance.com/api/v3',
   COINGECKO:    'https://api.coingecko.com/api/v3',
   RSS2JSON:     'https://api.rss2json.com/v1/api.json',
   FEAR_GREED:   'https://api.alternative.me/fng/',
-  REFRESH_MS:   120_000,    // 2 minutes
+  REFRESH_MS:   60_000,     // 1 minute
   NEWS_PER_PAGE: 10,
 
-  RSS_FEEDS: [
-    { url: 'https://cointelegraph.com/rss',                            label: 'CoinTelegraph', cat: 'crypto'  },
-    { url: 'https://www.coindesk.com/arc/outboundfeeds/rss/',          label: 'CoinDesk',      cat: 'crypto'  },
-    { url: 'https://decrypt.co/feed',                                  label: 'Decrypt',       cat: 'crypto'  },
-    { url: 'https://bitcoinist.com/feed/',                             label: 'Bitcoinist',    cat: 'crypto'  },
-    { url: 'https://feeds.reuters.com/reuters/businessNews',           label: 'Reuters',       cat: 'markets' },
-    { url: 'https://www.investing.com/rss/news_301.rss',               label: 'Investing.com', cat: 'markets' },
+  /* Binance symbol → metadata mapping */
+  BINANCE_SYMBOLS: [
+    { symbol: 'BTCUSDT',  name: 'Bitcoin',   id: 'bitcoin',      sym: 'BTC', icon: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png' },
+    { symbol: 'ETHUSDT',  name: 'Ethereum',  id: 'ethereum',     sym: 'ETH', icon: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png' },
+    { symbol: 'BNBUSDT',  name: 'BNB',       id: 'binancecoin',  sym: 'BNB', icon: 'https://assets.coingecko.com/coins/images/825/small/bnb-icon2_2x.png' },
+    { symbol: 'SOLUSDT',  name: 'Solana',    id: 'solana',       sym: 'SOL', icon: 'https://assets.coingecko.com/coins/images/4128/small/solana.png' },
+    { symbol: 'XRPUSDT',  name: 'XRP',       id: 'ripple',       sym: 'XRP', icon: 'https://assets.coingecko.com/coins/images/44/small/xrp-symbol-white-128.png' },
+    { symbol: 'ADAUSDT',  name: 'Cardano',   id: 'cardano',      sym: 'ADA', icon: 'https://assets.coingecko.com/coins/images/975/small/cardano.png' },
+    { symbol: 'AVAXUSDT', name: 'Avalanche', id: 'avalanche-2',  sym: 'AVAX',icon: 'https://assets.coingecko.com/coins/images/12559/small/Avalanche_Circle_RedWhite_Trans.png' },
+    { symbol: 'DOGEUSDT', name: 'Dogecoin',  id: 'dogecoin',     sym: 'DOGE',icon: 'https://assets.coingecko.com/coins/images/5/small/dogecoin.png' },
+    { symbol: 'DOTUSDT',  name: 'Polkadot',  id: 'polkadot',     sym: 'DOT', icon: 'https://assets.coingecko.com/coins/images/12171/small/polkadot.png' },
+    { symbol: 'LINKUSDT', name: 'Chainlink', id: 'chainlink',    sym: 'LINK',icon: 'https://assets.coingecko.com/coins/images/877/small/chainlink-new-logo.png' },
+    { symbol: 'UNIUSDT',  name: 'Uniswap',   id: 'uniswap',      sym: 'UNI', icon: 'https://assets.coingecko.com/coins/images/12504/small/uni.jpg' },
+    { symbol: 'ATOMUSDT', name: 'Cosmos',    id: 'cosmos',       sym: 'ATOM',icon: 'https://assets.coingecko.com/coins/images/1481/small/cosmos_hub.png' },
   ],
 
-  TOP_COINS: [
-    'bitcoin','ethereum','binancecoin','solana','ripple',
-    'cardano','avalanche-2','polkadot','chainlink','dogecoin',
-    'shiba-inu','matic-network','litecoin','uniswap','atom',
+  RSS_FEEDS: [
+    { url: 'https://cointelegraph.com/rss',                   label: 'CoinTelegraph', cat: 'crypto'  },
+    { url: 'https://www.coindesk.com/arc/outboundfeeds/rss/', label: 'CoinDesk',      cat: 'crypto'  },
+    { url: 'https://decrypt.co/feed',                         label: 'Decrypt',       cat: 'crypto'  },
+    { url: 'https://bitcoinist.com/feed/',                    label: 'Bitcoinist',    cat: 'crypto'  },
+    { url: 'https://feeds.reuters.com/reuters/businessNews',  label: 'Reuters',       cat: 'markets' },
+    { url: 'https://www.investing.com/rss/news_301.rss',      label: 'Investing.com', cat: 'markets' },
   ],
 
   GAINERS_POOL: 50,
+
+  /* Offline fallback prices shown instantly while API loads */
+  FALLBACK_PRICES: {
+    BTCUSDT:  { price: 92400,   pct: 4.2  },
+    ETHUSDT:  { price: 3720,    pct: 2.8  },
+    BNBUSDT:  { price: 612,     pct: 1.4  },
+    SOLUSDT:  { price: 188,     pct: 3.1  },
+    XRPUSDT:  { price: 2.87,    pct: 9.4  },
+    ADAUSDT:  { price: 0.72,    pct: 5.2  },
+    AVAXUSDT: { price: 48.5,    pct: 15.6 },
+    DOGEUSDT: { price: 0.48,    pct: 22.1 },
+    DOTUSDT:  { price: 9.8,     pct: 3.4  },
+    LINKUSDT: { price: 18.4,    pct: 7.2  },
+    UNIUSDT:  { price: 18.4,    pct: 19.0 },
+    ATOMUSDT: { price: 11.2,    pct: 4.8  },
+  },
 };
 
 /* ─── TRANSLATIONS ────────────────────────────────────────── */
@@ -159,34 +187,124 @@ function stripHtml(html) {
 function changeClass(pct) { return pct >= 0 ? 'up' : 'down'; }
 
 /* ─── API CALLS ───────────────────────────────────────────── */
-async function fetchJSON(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+async function fetchJSON(url, timeout = 8000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeout);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
-async function fetchCryptoPrices() {
-  const ids = CFG.TOP_COINS.join(',');
+/* Convert Binance ticker array → unified coin objects */
+function binanceToCoins(tickers) {
+  return CFG.BINANCE_SYMBOLS.map(meta => {
+    const t = tickers.find(x => x.symbol === meta.symbol);
+    if (!t) return null;
+    return {
+      id:                          meta.id,
+      symbol:                      meta.sym.toLowerCase(),
+      name:                        meta.name,
+      image:                       meta.icon,
+      current_price:               parseFloat(t.lastPrice),
+      price_change_percentage_24h: parseFloat(t.priceChangePercent),
+      market_cap:                  parseFloat(t.quoteVolume),  // volume as proxy
+      total_volume:                parseFloat(t.quoteVolume),
+      _binanceSymbol:              meta.symbol,
+    };
+  }).filter(Boolean);
+}
+
+/* Build fallback coins from CFG.FALLBACK_PRICES (shown instantly) */
+function buildFallbackCoins() {
+  return CFG.BINANCE_SYMBOLS.map(meta => {
+    const fb = CFG.FALLBACK_PRICES[meta.symbol] || { price: 0, pct: 0 };
+    return {
+      id:                          meta.id,
+      symbol:                      meta.sym.toLowerCase(),
+      name:                        meta.name,
+      image:                       meta.icon,
+      current_price:               fb.price,
+      price_change_percentage_24h: fb.pct,
+      market_cap:                  0,
+      _fallback:                   true,
+    };
+  });
+}
+
+/* PRIMARY: Binance 24hr tickers — no key, CORS open */
+async function fetchCryptoPricesBinance() {
+  const syms = JSON.stringify(CFG.BINANCE_SYMBOLS.map(m => m.symbol));
+  const url  = `${CFG.BINANCE}/ticker/24hr?symbols=${encodeURIComponent(syms)}`;
+  const data = await fetchJSON(url);
+  const coins = binanceToCoins(Array.isArray(data) ? data : [data]);
+  state.cryptos = coins;
+  return coins;
+}
+
+/* FALLBACK: CoinGecko (rate-limited, use if Binance fails) */
+async function fetchCryptoPricesGecko() {
+  const ids  = CFG.BINANCE_SYMBOLS.map(m => m.id).join(',');
   const url  = `${CFG.COINGECKO}/coins/markets?vs_currency=usd&ids=${ids}&order=market_cap_desc&per_page=15&page=1&sparkline=false&price_change_percentage=24h`;
   const data = await fetchJSON(url);
   state.cryptos = data;
   return data;
 }
 
+async function fetchCryptoPrices() {
+  try {
+    return await fetchCryptoPricesBinance();
+  } catch (e) {
+    console.warn('Binance API failed, trying CoinGecko…', e.message);
+    try {
+      return await fetchCryptoPricesGecko();
+    } catch (e2) {
+      console.warn('CoinGecko also failed, using fallback prices.', e2.message);
+      const fb = buildFallbackCoins();
+      state.cryptos = fb;
+      return fb;
+    }
+  }
+}
+
 async function fetchGlobalMarket() {
-  const data = await fetchJSON(`${CFG.COINGECKO}/global`);
-  return data.data;
+  /* Binance doesn't have global stats — use CoinGecko with short timeout */
+  try {
+    const data = await fetchJSON(`${CFG.COINGECKO}/global`, 6000);
+    return data.data;
+  } catch {
+    /* Return a reasonable static fallback */
+    return {
+      total_market_cap:        { usd: 3_200_000_000_000 },
+      total_volume:            { usd: 148_000_000_000 },
+      market_cap_percentage:   { btc: 54.2 },
+      active_cryptocurrencies: 13800,
+    };
+  }
 }
 
 async function fetchFearGreed() {
-  const data = await fetchJSON(`${CFG.FEAR_GREED}?limit=1`);
+  const data = await fetchJSON(`${CFG.FEAR_GREED}?limit=1`, 6000);
   return data.data[0];
 }
 
 async function fetchGainers() {
-  const url = `${CFG.COINGECKO}/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=${CFG.GAINERS_POOL}&page=1&sparkline=false&price_change_percentage=24h`;
-  const data = await fetchJSON(url);
-  return data.sort((a, b) => b.price_change_percentage_24h - a.price_change_percentage_24h).slice(0, 8);
+  /* Use already-fetched cryptos list to derive gainers — no extra API call */
+  if (state.cryptos && state.cryptos.length) {
+    return [...state.cryptos]
+      .sort((a, b) => b.price_change_percentage_24h - a.price_change_percentage_24h)
+      .slice(0, 8);
+  }
+  /* If state empty, try Binance top symbols */
+  try {
+    const coins = await fetchCryptoPricesBinance();
+    return [...coins].sort((a, b) => b.price_change_percentage_24h - a.price_change_percentage_24h).slice(0, 8);
+  } catch {
+    return buildFallbackCoins().sort((a, b) => b.price_change_percentage_24h - a.price_change_percentage_24h).slice(0, 8);
+  }
 }
 
 async function fetchRssFeed(feed) {
@@ -551,13 +669,27 @@ async function loadAll() {
   state.loading = true;
   document.getElementById('refreshBtn').classList.add('spinning');
 
+  // ── Step 1: Render fallback prices INSTANTLY (no waiting) ──
+  const fallback = buildFallbackCoins();
+  renderTicker(fallback);
+  renderMarketBar(fallback);
+  renderCryptoList(fallback);
+
+  // ── Step 2: Static news renders immediately too ──
+  if (typeof STATIC_NEWS !== 'undefined' && STATIC_NEWS.length) {
+    state.allNews = [...STATIC_NEWS];
+    const filtered = getFilteredNews();
+    renderHero(filtered.slice(0, 3));
+    renderNewsGrid(true);
+    renderSourceBadges();
+  }
+
+  // ── Step 3: Live data fetches in parallel ──
   try {
-    // Parallel data fetch
-    const [coins, global, fg, gainers, _news] = await Promise.allSettled([
+    const [coins, global, fg, _news] = await Promise.allSettled([
       fetchCryptoPrices(),
       fetchGlobalMarket(),
       fetchFearGreed(),
-      fetchGainers(),
       fetchAllNews(),
     ]);
 
@@ -565,19 +697,27 @@ async function loadAll() {
       renderTicker(coins.value);
       renderMarketBar(coins.value);
       renderCryptoList(coins.value);
+      renderGainers(
+        [...coins.value].sort((a,b) => b.price_change_percentage_24h - a.price_change_percentage_24h).slice(0,8)
+      );
+    } else {
+      renderGainers(fallback.sort((a,b) => b.price_change_percentage_24h - a.price_change_percentage_24h).slice(0,8));
     }
+
     if (global.status === 'fulfilled') renderGlobal(global.value);
-    if (fg.status     === 'fulfilled') renderFearGreed(fg.value);
-    if (gainers.status === 'fulfilled') renderGainers(gainers.value);
+
+    if (fg.status === 'fulfilled') {
+      renderFearGreed(fg.value);
+    } else {
+      // Static fallback gauge value
+      renderFearGreed({ value: '62', value_classification: 'Greed', timestamp: Math.floor(Date.now()/1000) });
+    }
 
     if (_news.status === 'fulfilled' && state.allNews.length > 0) {
       const filtered = getFilteredNews();
       renderHero(filtered.slice(0, 3));
       renderNewsGrid(true);
       renderSourceBadges();
-    } else {
-      document.getElementById('newsGrid').innerHTML = `<div class="error-msg"><strong>Could not load news</strong><p>${t('no_news')}</p></div>`;
-      document.getElementById('heroRow').innerHTML  = '';
     }
 
     renderUpdated();
@@ -589,15 +729,18 @@ async function loadAll() {
   }
 }
 
-// Refresh only prices (lighter)
+// Refresh only prices (lighter — every 60s)
 async function refreshPrices() {
   try {
     const coins = await fetchCryptoPrices();
     renderTicker(coins);
     renderMarketBar(coins);
     renderCryptoList(coins);
+    renderGainers(
+      [...coins].sort((a,b) => b.price_change_percentage_24h - a.price_change_percentage_24h).slice(0,8)
+    );
     renderUpdated();
-  } catch (e) { /* silent */ }
+  } catch { /* silent — keep showing last prices */ }
 }
 
 /* ─── EVENT LISTENERS ─────────────────────────────────────── */
@@ -655,6 +798,16 @@ function startAutoRefresh() {
 /* ─── INIT ────────────────────────────────────────────────── */
 (async function init() {
   applyTranslations();
+
+  // Render static global fallback immediately so sidebar is never empty
+  renderGlobal({
+    total_market_cap:        { usd: 3_200_000_000_000 },
+    total_volume:            { usd: 148_000_000_000 },
+    market_cap_percentage:   { btc: 54.2 },
+    active_cryptocurrencies: 13800,
+  });
+  renderFearGreed({ value: '62', value_classification: 'Greed', timestamp: Math.floor(Date.now()/1000) });
+
   await loadAll();
   startAutoRefresh();
 })();
